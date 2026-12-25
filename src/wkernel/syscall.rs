@@ -26,7 +26,7 @@ use super::gpu;
 use super::process::{
     FileWriteback, GuestSigAction, GuestThread, BRK_MAX_ADDR, MMAP_MAX_ADDR, MMAP_MIN_ADDR,
 };
-use super::vfs::{fnv1a_64, io_to_errno, normalize_lexical, parent_of, ResolvedKind};
+use super::vfs::{fnv1a_64, io_to_errno, normalize_lexical, ResolvedKind};
 
 const AT_FDCWD: i32 = -100;
 const AT_SYMLINK_NOFOLLOW: u32 = 0x100;
@@ -1274,13 +1274,14 @@ fn handle_inner(t: &mut GuestThread, resume_pc: u64, nr: u64, a: [u64; 6]) -> Sy
             let Ok(raw) = t.cpu.read_string(a[1]) else {
                 return SyscallOutcome::Continue(-14);
             };
-            let parent_raw = parent_of(&raw);
-            let leaf = raw.trim_end_matches('/').rsplit('/').next().unwrap_or("");
+            // The name may end with a slash: busybox makes "a/", then "a/b/".
+            let path = raw.trim_end_matches('/');
+            let leaf = path.rsplit('/').next().unwrap_or("");
             if leaf.is_empty() {
-                return SyscallOutcome::Continue(-17);
+                return SyscallOutcome::Continue(if raw.is_empty() { -2 } else { -17 });
             }
-            let target_parent = if raw.contains('/') {
-                match t.proc.kernel.vfs.resolve(&base, &parent_raw, true) {
+            let target_parent = if let Some(cut) = path.rfind('/') {
+                match t.proc.kernel.vfs.resolve(&base, if cut == 0 { "/" } else { &path[..cut] }, true) {
                     Ok(ResolvedKind::Host { guest_path, .. }) => guest_path,
                     Ok(_) => return SyscallOutcome::Continue(-13),
                     Err(e) => return SyscallOutcome::Continue(e),

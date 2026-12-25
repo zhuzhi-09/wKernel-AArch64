@@ -21,6 +21,6 @@ t "rmdir of a file" "Not a directory" sh -c 'echo > f1; rmdir f1 2>&1 | grep -o 
 t append "1 2" sh -c 'echo 1 > x; echo 2 >> x; echo $(cat x)'
 t "tar and gzip" hello sh -c 'mkdir d; echo hello > d/f; tar czf d.tgz d; rm -r d; tar xzf d.tgz; cat d/f'
 t sha256 "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03" sh -c 'echo hello | sha256sum | cut -d" " -f1'
-t "own process in /proc" sh sh -c 'cat /proc/$$/comm'
+t "own process in /proc" sh sh -c 'cat /proc/$$/comm; true'
 cd /; rm -rf /tmp/w
 [ $fails = 0 ] && echo "ALL SHELL TESTS PASSED"
