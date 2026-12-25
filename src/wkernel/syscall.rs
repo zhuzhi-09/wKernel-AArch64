@@ -1643,7 +1643,7 @@ fn handle_inner(t: &mut GuestThread, resume_pc: u64, nr: u64, a: [u64; 6]) -> Sy
                 return SyscallOutcome::Continue(-14);
             };
             let flags = a[2] as u32;
-            let o_nofollow = 0o400000;
+            let o_nofollow = 0o100000; // on arm64; 0o400000 is O_LARGEFILE, which musl sets every time
             let follow = (flags & o_nofollow) == 0;
             let resolved = match t.proc.kernel.vfs.resolve(&base, &raw, follow) {
                 Ok(r) => r,
