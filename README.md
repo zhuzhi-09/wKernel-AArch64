@@ -34,9 +34,10 @@ cd wKernel-AArch64
 
 ## 能用的
 
-- 进程：`fork`、`execve`、信号；线程：futex、每个线程一个 dynarmic 核，真正并行。
+- 进程：`fork`、`execve`、管道、`kill`；线程：futex、每个线程一个 dynarmic 核，真正并行。
 - 文件、符号链接、`/proc` 和 `/dev` 的常用部分，共享文件映射（写回文件）。
 - TCP、UDP、epoll、DNS（用 Windows 的 DNS 服务器）。
+- Alpine 的 `apk add`、Ubuntu 的 `apt-get install` 和 `remove`，都装过 jq。`apt-get update` 比较慢。
 
 ## 速度
 
@@ -61,6 +62,8 @@ cd wKernel-AArch64
 ## 不能用的和已知的问题
 
 - 没有内核模块、`ptrace`、systemd 和图形界面；不支持 32 位 arm 程序。
+- 没有作业控制：Ctrl+Z、`fg`、`bg` 和停止、继续类的信号不起作用。`timeout` 命令不起作用，因为没有定时器信号。
+- 没有伪终端，也没有 inotify。
 - `EPOLLET` 按水平触发处理。同一文件的两个共享映射，在写回之前互相看不到修改。
 - 没有组播、原始套接字和 `recvmmsg`。
 - 文件权限和属主不保存。文件的扩展属性只能读到“没有”。

@@ -1010,12 +1010,12 @@ fn handle_inner(t: &mut GuestThread, resume_pc: u64, nr: u64, a: [u64; 6]) -> Sy
                             let g = e.fd.lock().unwrap();
                             let fl = match &*g {
                                 OpenFd::HostFile(h) => {
-                                    (if h.append { 0o2000 } else { 0 })
+                                    h.access // fdopen() refuses a file that is not open for what it is to do
+                                        | (if h.append { 0o2000 } else { 0 })
                                         | (if h.nonblock { O_NONBLOCK } else { 0 })
                                 }
-                                OpenFd::PipeRead(_, nb) | OpenFd::PipeWrite(_, nb) => {
-                                    if *nb { O_NONBLOCK } else { 0 }
-                                }
+                                OpenFd::PipeRead(_, nb) => if *nb { O_NONBLOCK } else { 0 },
+                                OpenFd::PipeWrite(_, nb) => 1 | if *nb { O_NONBLOCK } else { 0 },
                                 OpenFd::EventFd(ev) => {
                                     if ev.inner.lock().unwrap().nonblock { O_NONBLOCK } else { 0 }
                                 }
@@ -1430,9 +1430,13 @@ fn handle_inner(t: &mut GuestThread, resume_pc: u64, nr: u64, a: [u64; 6]) -> Sy
                     },
                     ResolvedKind::Host {
                         guest_path: new_g,
-                        ..
+                        host_path: new_h,
                     },
                 ) => {
+                    if new_h.is_dir() {
+                        return SyscallOutcome::Continue(-21); // EISDIR
+                    }
+                    let _ = fs::remove_file(&new_h);
                     t.proc.kernel.vfs.remove_symlink(&old_g);
                     let _ = t.proc.kernel.vfs.add_symlink(&new_g, &target);
                     SyscallOutcome::Continue(0)
@@ -1448,6 +1452,41 @@ fn handle_inner(t: &mut GuestThread, resume_pc: u64, nr: u64, a: [u64; 6]) -> Sy
                     if new_h.is_file() {
                         let _ = fs::remove_file(&new_h);
                     }
+                    match fs::rename(&old_h, &new_h) {
+                        Ok(()) => SyscallOutcome::Continue(0),
+                        Err(e) => SyscallOutcome::Continue(io_to_errno(e)),
+                    }
+                }
+                // Onto a link, which goes: dpkg puts the new version of a library's link in place like that.
+                (
+                    ResolvedKind::Symlink {
+                        guest_path: old_g,
+                        target,
+                    },
+                    ResolvedKind::Symlink {
+                        guest_path: new_g, ..
+                    },
+                ) => {
+                    if old_g != new_g {
+                        t.proc.kernel.vfs.remove_symlink(&old_g);
+                        t.proc.kernel.vfs.remove_symlink(&new_g);
+                        let _ = t.proc.kernel.vfs.add_symlink(&new_g, &target);
+                    }
+                    SyscallOutcome::Continue(0)
+                }
+                (
+                    ResolvedKind::Host {
+                        host_path: old_h, ..
+                    },
+                    ResolvedKind::Symlink {
+                        guest_path: new_g, ..
+                    },
+                ) => {
+                    if !old_h.exists() {
+                        return SyscallOutcome::Continue(-2);
+                    }
+                    let new_h = t.proc.kernel.vfs.host_path_for(&new_g);
+                    t.proc.kernel.vfs.remove_symlink(&new_g);
                     match fs::rename(&old_h, &new_h) {
                         Ok(()) => SyscallOutcome::Continue(0),
                         Err(e) => SyscallOutcome::Continue(io_to_errno(e)),
@@ -2657,17 +2696,48 @@ fn handle_inner(t: &mut GuestThread, resume_pc: u64, nr: u64, a: [u64; 6]) -> Sy
         // kill(pid, sig)
         129 => {
             let (pid, sig) = (a[0] as i32, a[1] as i32);
-            if pid <= 0 || pid == t.proc.pid {
-                if sig == 0 {
-                    return SyscallOutcome::Continue(0);
-                }
+            if !(0..=64).contains(&sig) {
+                return SyscallOutcome::Continue(-22);
+            }
+            // One process, or with 0 and less a group, or all but the first one. Stopping and
+            // continuing (SIGSTOP, SIGTSTP, SIGCONT) is not there: these are ignored.
+            let group = match pid {
+                0 => t.proc.pgid.load(Ordering::Relaxed),
+                -1 => 0,
+                p => -p,
+            };
+            let mut found = false;
+            let targets: Vec<Arc<super::process::SharedProc>> = {
+                let procs = t.proc.kernel.procs.lock().unwrap();
+                procs
+                    .iter()
+                    .filter_map(|(&p, r)| {
+                        found |= p == pid; // also one that has ended and nobody has waited for
+                        let live = r.live_proc.as_ref()?.upgrade()?;
+                        let hit = match pid {
+                            1.. => p == pid,
+                            -1 => p != 100 && p != t.proc.pid,
+                            _ => live.pgid.load(Ordering::Relaxed) == group,
+                        };
+                        hit.then_some(live)
+                    })
+                    .collect()
+            };
+            if targets.is_empty() {
+                return SyscallOutcome::Continue(if found { 0 } else { -3 });
+            }
+            if sig == 0 || (18..=22).contains(&sig) {
+                return SyscallOutcome::Continue(0);
+            }
+            let me = targets.iter().any(|p| p.pid == t.proc.pid);
+            for p in targets.iter().filter(|p| p.pid != t.proc.pid) {
+                p.queue_signal_any(sig);
+            }
+            t.proc.kernel.proc_cv.notify_all();
+            if me {
                 return dispatch_thread_signal(t, t.tid, sig, resume_pc);
             }
-            if t.proc.kernel.procs.lock().unwrap().contains_key(&pid) {
-                SyscallOutcome::Continue(0)
-            } else {
-                SyscallOutcome::Continue(-3)
-            }
+            SyscallOutcome::Continue(0)
         }
 
         // tkill(tid, sig)

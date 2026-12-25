@@ -88,7 +88,7 @@ impl Vfs {
         let mut pb = self.rootfs.clone();
         for seg in rel.split('/') {
             if !seg.is_empty() {
-                pb.push(seg);
+                pb.push(seg.replace(':', COLON)); // libc6:amd64.list; NTFS has no such name
             }
         }
         pb
@@ -388,7 +388,7 @@ impl Vfs {
         let host_dir = self.host_path_for(guest_dir);
         let rd = fs::read_dir(&host_dir).map_err(io_to_errno)?;
         for item in rd.flatten() {
-            let name = item.file_name().to_string_lossy().into_owned();
+            let name = item.file_name().to_string_lossy().replace(COLON, ":");
             if name == ".wkernel-symlinks.tsv" || name == "_tmp.tar.gz" {
                 continue;
             }
@@ -640,6 +640,9 @@ impl Vfs {
     }
 }
 
+/// Stands for ':' in names on NTFS, as Cygwin does it; tools/fetch.ps1 writes them like this, too.
+const COLON: &str = "\u{f03a}";
+
 pub fn normalize_lexical(path: &str) -> String {
     let mut parts: Vec<&str> = Vec::new();
     for seg in path.split('/') {
@@ -694,7 +697,13 @@ pub fn io_to_errno(e: std::io::Error) -> i64 {
             Some(5) => -13,        // EACCES
             Some(80 | 183) => -17, // EEXIST
             Some(145) => -39,      // ENOTEMPTY
-            _ => -5,               // EIO
+            Some(267) => -20,      // ENOTDIR: dpkg tries rmdir first
+            other => {
+                if std::env::var_os("WKERNEL_IOERR").is_some() {
+                    eprintln!("[wkernel] Windows error {other:?} becomes EIO");
+                }
+                -5 // EIO
+            }
         },
     }
 }
