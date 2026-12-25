@@ -420,7 +420,7 @@ impl Vfs {
         match rel {
             "version" => {
                 return Some(
-                    b"Linux version 6.6.0-wkernel (wkernel@apk2win) (aarch64-alpine-linux-musl-gcc) #1 SMP PREEMPT\n"
+                    b"Linux version 6.6.0-wkernel (wkernel@windows) (aarch64-alpine-linux-musl-gcc) #1 SMP PREEMPT\n"
                         .to_vec(),
                 );
             }
@@ -589,12 +589,12 @@ impl Vfs {
             }
             "fs/selinux/enforce" | "fs/selinux/deny_unknown" => Some(b"0".to_vec()),
             "firmware/devicetree/base/model" => {
-                Some(b"apk2win wkernel (Zero-Virtualization ARM64 on Windows)\0".to_vec())
+                Some(b"wKernel-AArch64 on Windows\0".to_vec())
             }
             "devices/virtual/dmi/id/product_name" => {
-                Some(b"apk2win wkernel (Zero-Virtualization ARM64 on Windows)\n".to_vec())
+                Some(b"wKernel-AArch64 on Windows\n".to_vec())
             }
-            "devices/virtual/dmi/id/sys_vendor" => Some(b"apk2win\n".to_vec()),
+            "devices/virtual/dmi/id/sys_vendor" => Some(b"wKernel\n".to_vec()),
             "devices/system/cpu/present"
             | "devices/system/cpu/online"
             | "devices/system/cpu/possible" => Some(b"0-3\n".to_vec()),

@@ -2930,7 +2930,7 @@ fn handle_inner(t: &mut GuestThread, resume_pc: u64, nr: u64, a: [u64; 6]) -> Sy
                 buf[off..off + n].copy_from_slice(&b[..n]);
             };
             put(&mut uts, 0, "Linux");
-            put(&mut uts, 1, "apk2win");
+            put(&mut uts, 1, "wkernel");
             put(&mut uts, 2, "6.6.0-wkernel");
             put(&mut uts, 3, "#1 SMP PREEMPT Mon Dec 14 2026");
             put(&mut uts, 4, "aarch64");

@@ -1,23 +1,19 @@
-//! Builds the dynarmic backend (C++, via CMake) when the `dynarmic` feature is on.
-//! A2W_DYNARMIC_SRC: dynarmic checkout with its submodules; A2W_BOOST: Boost root (headers only).
+//! Builds dynarmic and our C API over it (C++, via CMake). build.ps1 fetches the sources and says where they are:
+//! WK_DYNARMIC: dynarmic with its submodules and our patches; WK_BOOST: a folder with boost/ in it (headers only).
 
 fn main() {
-    println!("cargo:rerun-if-changed=dynarmic/shim.cpp");
-    println!("cargo:rerun-if-changed=dynarmic/CMakeLists.txt");
-    // build.ps1 applies these to the dynarmic checkout; a new patch means rebuilding it.
-    println!("cargo:rerun-if-changed=dynarmic/patches");
-    println!("cargo:rerun-if-env-changed=A2W_DYNARMIC_SRC");
-    println!("cargo:rerun-if-env-changed=A2W_BOOST");
-    if std::env::var_os("CARGO_FEATURE_DYNARMIC").is_none() {
-        return;
+    for p in ["dynarmic/shim.cpp", "dynarmic/CMakeLists.txt", "dynarmic/patches"] {
+        println!("cargo:rerun-if-changed={p}");
     }
-    let src = std::env::var("A2W_DYNARMIC_SRC").unwrap_or_else(|_| "E:/DevTools/tools/src/dynarmic".into());
-    let boost = std::env::var("A2W_BOOST").unwrap_or_else(|_| "E:/DevTools/tools/src/boost".into());
+    let var = |name: &str| {
+        println!("cargo:rerun-if-env-changed={name}");
+        std::env::var(name).unwrap_or_else(|_| panic!("{name} is not set; build with build.ps1")).replace('\\', "/")
+    };
     let dst = cmake::Config::new("dynarmic")
         .generator("Ninja")
         .profile("Release")
-        .define("A2W_DYNARMIC_SRC", src.replace('\\', "/"))
-        .define("BOOST_ROOT", boost.replace('\\', "/"))
+        .define("DYNARMIC_SRC", var("WK_DYNARMIC"))
+        .define("BOOST_ROOT", var("WK_BOOST"))
         .build();
     println!("cargo:rustc-link-search=native={}", dst.join("lib").display());
     for lib in ["a2w_dynarmic", "dynarmic", "mcl", "fmt", "Zydis", "Zycore"] {

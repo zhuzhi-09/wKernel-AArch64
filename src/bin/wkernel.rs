@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use a2w_native::wkernel::{run_cli, CliConfig};
+use wkernel_aarch64::wkernel::{run_cli, CliConfig};
 
 /// The host's heap allocator with an emergency reserve. Under a commit limit a Rust allocation
 /// can be refused, and Rust's answer to that is aborting the whole host (every guest process
@@ -129,7 +129,7 @@ fn main() {
     reserve_alloc::take_reserve();
     // The main thread runs a guest thread too (and snapshot restore): commit its stack now,
     // while memory is plentiful, so it cannot die of a refused stack-growth commit later.
-    let _ = a2w_native::wkernel::hoststack::precommit(a2w_native::wkernel::hoststack::GUEST_STACK_COMMIT);
+    let _ = wkernel_aarch64::wkernel::hoststack::precommit(wkernel_aarch64::wkernel::hoststack::GUEST_STACK_COMMIT);
     let mut args = std::env::args().skip(1).peekable();
     let mut rootfs: Option<PathBuf> = None;
     let mut cwd = "/root".to_string();

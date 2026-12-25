@@ -1,0 +1,17 @@
+wKernel-AArch64
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Not in this repository, fetched by build.ps1 (or by cargo) and built into wkernel.exe:
+  dynarmic, azahar-emu fork, commit a4660158 .... 0BSD; changed by the patches in dynarmic/patches
+    with fmt (MIT), mcl (MIT), robin-map (MIT), xbyak (BSD 3-Clause), Zydis and Zycore-C (MIT)
+  Boost headers, azahar-emu/ext-boost, 6a85c310 . Boost Software License 1.0
+  goblin, scroll, plain, log .................... MIT, or MIT or Apache-2.0
+  Whoever passes on the program has to add their licence texts (in deps\ and in cargo's registry).
+
+In this repository:
+  src/gl_sigs.rs ................................ made by a script of apk2win from the declarations in the OpenGL ES
+                                                  and EGL headers of the Khronos Group (MIT, Apache-2.0) in the Android NDK
+
+Fetched by tools\fetch.ps1, and not part of this project:
+  Alpine Linux minirootfs, Ubuntu Base .......... every package has its own licence. Ubuntu is a trademark of Canonical
+                                                  Ltd.; this project has no connection with Canonical or Alpine Linux.

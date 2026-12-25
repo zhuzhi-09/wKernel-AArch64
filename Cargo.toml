@@ -1,29 +1,16 @@
 [package]
-name = "a2w-native"
+name = "wkernel-aarch64"
 version = "0.1.0"
 edition = "2021"
-description = "apk2win native layer: runs arm64-v8a Android .so files inside the host JVM"
-
-[lib]
-name = "a2w_native"
-crate-type = ["cdylib", "rlib"]
+license = "Apache-2.0"
+description = "Runs arm64 Linux programs on x86_64 Windows: dynarmic for the code, our own Linux system calls"
 
 [[bin]]
 name = "wkernel"
 path = "src/bin/wkernel.rs"
-required-features = ["dynarmic"]
 
 [dependencies]
-unicorn-engine = { version = "2", default-features = false, features = ["arch_aarch64"], optional = true }
 goblin = { version = "0.10", default-features = false, features = ["std", "elf64", "elf32", "endian_fd"] }
-
-[features]
-default = ["dynarmic"]
-# The dynarmic JIT backend, 0BSD (needs the dynarmic and Boost sources, see build.ps1).
-dynarmic = []
-# The Unicorn backend for debugging (GPL-2.0), off by default so the DLL stays Apache-2.0
-# compatible. A debug build with it: build.ps1 --features unicorn
-unicorn = ["dep:unicorn-engine"]
 
 [build-dependencies]
 cmake = "0.1"

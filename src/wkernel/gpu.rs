@@ -154,7 +154,7 @@ static ANGLE: OnceLock<Option<Angle>> = OnceLock::new();
 
 fn angle_dirs() -> Vec<PathBuf> {
     let mut dirs = Vec::new();
-    if let Ok(d) = std::env::var("APK2WIN_ANGLE_DIR") {
+    if let Ok(d) = std::env::var("WKERNEL_ANGLE_DIR") {
         dirs.push(d.into());
     }
     let mut module = std::ptr::null_mut();
@@ -1483,7 +1483,7 @@ fn hypercall(t: &mut GuestThread) -> u64 {
     }
 
     static GL_TRACE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    if *GL_TRACE.get_or_init(|| std::env::var_os("APK2WIN_GL_TRACE").is_some()) {
+    if *GL_TRACE.get_or_init(|| std::env::var_os("WKERNEL_GL_TRACE").is_some()) {
         eprintln!("[wkgpu tid={}] {name}({:#x}, {:#x}, {:#x})", t.tid, x[0], x[1], x[2]);
     }
 

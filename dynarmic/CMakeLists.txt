@@ -1,5 +1,5 @@
 # Builds dynarmic (A64 frontend only) plus a small C API over it (shim.cpp), as static libraries
-# that build.rs links into a2w_native.dll. Paths come from build.rs (A2W_DYNARMIC_SRC, BOOST_ROOT).
+# that build.rs links into wkernel.exe. Paths come from build.rs (DYNARMIC_SRC, BOOST_ROOT).
 cmake_minimum_required(VERSION 3.16)
 project(a2w_dynarmic LANGUAGES C CXX)
 
@@ -14,7 +14,7 @@ set(DYNARMIC_USE_BUNDLED_EXTERNALS ON CACHE BOOL "" FORCE)
 # PCHs need a large contiguous heap in cl.exe and fail on low-memory machines.
 set(DYNARMIC_USE_PRECOMPILED_HEADERS OFF CACHE BOOL "" FORCE)
 set(Boost_INCLUDE_DIR "${BOOST_ROOT}" CACHE PATH "" FORCE)
-add_subdirectory("${A2W_DYNARMIC_SRC}" dynarmic EXCLUDE_FROM_ALL)
+add_subdirectory("${DYNARMIC_SRC}" dynarmic EXCLUDE_FROM_ALL)
 
 add_library(a2w_dynarmic STATIC shim.cpp)
 target_link_libraries(a2w_dynarmic PRIVATE dynarmic)
