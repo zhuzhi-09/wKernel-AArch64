@@ -35,6 +35,15 @@ apk add python3
 
 第一行让安装过程不停下来提问，例如问时区。Ubuntu 里装这两个大约要两三分钟，停在 `Updating certificates` 之类的地方时耐心等。
 
+想看首页图里的那种系统信息，在 Alpine 里运行：
+
+```bash
+apk add fastfetch
+fastfetch
+```
+
+里面的处理器、内存和硬盘是写死的数，不是电脑的真实情况。
+
 输入 `exit` 退出，窗口回到 PowerShell。装好的软件和文件都会留着。
 
 > [!WARNING]
