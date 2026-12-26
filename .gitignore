@@ -2,3 +2,7 @@ target/
 deps/
 alpine/
 ubuntu/
+
+docs/node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
