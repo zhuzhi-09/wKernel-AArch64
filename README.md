@@ -45,7 +45,7 @@ cd wKernel-AArch64
 - 文件、符号链接、`/proc` 和 `/dev` 的常用部分，共享文件映射（写回文件）。
 - TCP、UDP、epoll、DNS（用 Windows 的 DNS 服务器）。
 - Alpine 的 `apk add`、Ubuntu 的 `apt-get install` 和 `remove`，都装过 jq 和 Python 3。Ubuntu 里装得慢：`apt-get update` 约 18 秒，装 Python 3 和 vim 约两分半钟；Alpine 里装 Python 3 约 8 秒。
-- 交互的 bash、Python 和 Ubuntu 的 vim。
+- 交互的 bash、Python 和 Ubuntu 的 vim；Ctrl+C 中断正在运行的程序。
 <!-- #endregion works -->
 
 ## 速度
@@ -84,7 +84,6 @@ cd wKernel-AArch64
 
 **键盘**（2026-12-27 在 Windows 的伪控制台里试过）
 
-- **Ctrl+C 只能中断正在等键盘输入的程序。** 正在计算、等待的程序停不下来，例如 `sleep`、死循环和 `python3 -m http.server`，只能等它结束，或者关掉窗口。
 - Alpine 自带的 `vi` 里 Esc 不起作用，进了输入模式就出不来。Ubuntu 的 vim 正常。
 - 直接读输入的程序（例如 `cat`）不认 Ctrl+D。bash 和 Python 认。
 

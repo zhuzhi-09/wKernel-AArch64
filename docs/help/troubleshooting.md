@@ -19,7 +19,7 @@
 |---|---|
 | `exec /bin/sh failed (errno 2)` 或 `exec /bin/bash failed (errno 2)` | 第一次解压时中断了，或者 `.wkernel-symlinks.tsv` 被删了。[重来一遍](#重来一遍) |
 | `exec ls failed (errno 2)` | 程序要写完整路径，例如 `/bin/ls` |
-| 程序停不下来 | Ctrl+C 只对等键盘输入的程序有效。关掉窗口 |
+| 程序按 Ctrl+C 停不下来 | 有的程序自己不理会 Ctrl+C，关掉窗口。如果什么都停不下来，更新到最新版：2026-12-27 以前的版本从某些工具里启动时会这样 |
 | Alpine 的 `vi` 退不出来 | 它不认 Esc，只能关掉窗口。改文件用 Windows 的编辑器 |
 | 找不到域名 | 见[换了网络以后上不了网](../guide/network.md#换了网络以后上不了网) |
 | 建文件时提示 `I/O error` | 名字里可能有 Windows 不允许的字符，见[文件名](../guide/files.md#文件名) |

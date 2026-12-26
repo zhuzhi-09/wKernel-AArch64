@@ -117,6 +117,8 @@ impl ConsoleGuard {
                 );
             }
 
+            // Whoever started this may ignore Ctrl+C, and that is inherited: no handler is called then.
+            let _ = SetConsoleCtrlHandler(None, 0);
             let _ = SetConsoleCtrlHandler(Some(console_ctrl_handler), 1);
 
             ConsoleGuard {

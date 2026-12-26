@@ -46,7 +46,4 @@ fastfetch
 
 输入 `exit` 退出，窗口回到 PowerShell。装好的软件和文件都会留着。
 
-> [!WARNING]
-> **Ctrl+C 停不下正在计算或等待的程序**，关掉窗口才行。见[键盘](./use.md#键盘)。
-
 接下来：[日常使用](./use.md)、[和 Windows 交换文件](./files.md)。
